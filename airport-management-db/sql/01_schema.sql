@@ -1,16 +1,17 @@
 -- ============================================================================
--- SkyPort Havalimanı ve Uçuş Yönetim Sistemi - Optimize Edilmiş Veritabanı Şeması (DDL)
--- Çalıştırma Sırası: 1. Adım
+-- SkyPort Havalimanı ve Uçuş Yönetim Sistemi - Veritabanı Şeması (DDL)
+-- Çalıştırma Sırası: 1. Adım (MySQL 8.0.16+ uyumlu)
 -- ============================================================================
 
-CREATE DATABASE IF NOT EXISTS skyport_db
+DROP DATABASE IF EXISTS skyport_db;
+CREATE DATABASE skyport_db
   CHARACTER SET utf8mb4
   COLLATE utf8mb4_unicode_ci;
 
 USE skyport_db;
 
 -- 1. Parent Table: AIRLINE
-CREATE TABLE IF NOT EXISTS AIRLINE (
+CREATE TABLE AIRLINE (
     airline_id INT AUTO_INCREMENT PRIMARY KEY,
     airline_name VARCHAR(100) NOT NULL,
     iata_code CHAR(2) NOT NULL UNIQUE,
@@ -18,7 +19,7 @@ CREATE TABLE IF NOT EXISTS AIRLINE (
 );
 
 -- 2. Parent Table: PILOT (Self-referencing / Recursive FK: supervisor_id)
-CREATE TABLE IF NOT EXISTS PILOT (
+CREATE TABLE PILOT (
     pilot_id INT AUTO_INCREMENT PRIMARY KEY,
     first_name VARCHAR(50) NOT NULL,
     last_name VARCHAR(50) NOT NULL,
@@ -34,7 +35,7 @@ CREATE TABLE IF NOT EXISTS PILOT (
 );
 
 -- 3. Parent Table: PASSENGER
-CREATE TABLE IF NOT EXISTS PASSENGER (
+CREATE TABLE PASSENGER (
     passenger_id INT AUTO_INCREMENT PRIMARY KEY,
     first_name VARCHAR(50) NOT NULL,
     last_name VARCHAR(50) NOT NULL,
@@ -44,7 +45,7 @@ CREATE TABLE IF NOT EXISTS PASSENGER (
 );
 
 -- 4. Child Table: AIRCRAFT
-CREATE TABLE IF NOT EXISTS AIRCRAFT (
+CREATE TABLE AIRCRAFT (
     aircraft_id INT AUTO_INCREMENT PRIMARY KEY,
     model VARCHAR(60) NOT NULL,
     registration_no VARCHAR(20) NOT NULL UNIQUE,
@@ -59,7 +60,7 @@ CREATE TABLE IF NOT EXISTS AIRCRAFT (
 );
 
 -- 5. Child Table: FLIGHT
-CREATE TABLE IF NOT EXISTS FLIGHT (
+CREATE TABLE FLIGHT (
     flight_id INT AUTO_INCREMENT PRIMARY KEY,
     flight_number VARCHAR(15) NOT NULL,
     origin_airport CHAR(3) NOT NULL,
@@ -84,7 +85,7 @@ CREATE TABLE IF NOT EXISTS FLIGHT (
 );
 
 -- 6. Intermediate Table: TICKET (uq_flight_seat leftmost prefix covers fk_ticket_flight)
-CREATE TABLE IF NOT EXISTS TICKET (
+CREATE TABLE TICKET (
     ticket_id INT AUTO_INCREMENT PRIMARY KEY,
     seat_number VARCHAR(5) NOT NULL,
     ticket_class VARCHAR(20) NOT NULL DEFAULT 'Economy',

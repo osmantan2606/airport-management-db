@@ -1,5 +1,5 @@
 -- ============================================================================
--- SkyPort Havalimanı ve Uçuş Yönetim Sistemi - Optimize Edilmiş Analiz Sorguları
+-- SkyPort Havalimanı ve Uçuş Yönetim Sistemi - Analiz ve Raporlama Sorguları
 -- Çalıştırma Sırası: 3. Adım (02_sample_data.sql çalıştırıldıktan sonra)
 -- ============================================================================
 
@@ -24,7 +24,7 @@ INNER JOIN AIRLINE al ON a.airline_id = al.airline_id
 ORDER BY t.ticket_id;
 
 -- 2. GROUP BY & LEFT JOIN: Uçuş başına satılan bilet sayısı ve toplam gelir
--- (PK f.flight_id üzerinden gruplanarak geçici tablo anahtar boyutu küçültüldü)
+-- (PK f.flight_id üzerinden gruplanarak ONLY_FULL_GROUP_BY altında verimli çalışır)
 SELECT
     f.flight_number,
     f.origin_airport,
@@ -50,7 +50,7 @@ GROUP BY p.passenger_id
 HAVING COUNT(t.ticket_id) > 1;
 
 -- 4. Alt Sorgu (Subquery): Filodaki en yüksek uçuş saatine sahip kaptan pilot
--- (idx_pilot_flight_hours indeksi ile O(1) MAX çözümü)
+-- (idx_pilot_flight_hours indeksi sayesinde hızlı MAX çözümü)
 SELECT
     pilot_id,
     CONCAT(first_name, ' ', last_name) AS pilot_name,
@@ -72,7 +72,7 @@ FROM PILOT p
 LEFT JOIN PILOT s ON p.supervisor_id = s.pilot_id
 ORDER BY p.supervisor_id ASC, p.pilot_id ASC;
 
--- 6. Recursive CTE (WITH RECURSIVE): Derinlik ve döngü korumalı pilot yönetim hiyerarşisi
+-- 6. Recursive CTE (WITH RECURSIVE — MySQL 8.0+): Derinlik korumalı pilot yönetim hiyerarşisi
 WITH RECURSIVE PilotHierarchy AS (
     SELECT
         pilot_id,
@@ -95,7 +95,6 @@ WITH RECURSIVE PilotHierarchy AS (
     INNER JOIN PilotHierarchy ph ON p.supervisor_id = ph.pilot_id
     WHERE ph.hierarchy_level < 15
 )
-CYCLE pilot_id RESTRICT
 SELECT
     pilot_id,
     pilot_name,
