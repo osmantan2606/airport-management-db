@@ -1,5 +1,6 @@
 -- ============================================================================
 -- SkyPort Havalimanı ve Uçuş Yönetim Sistemi - Veritabanı Şeması (DDL)
+-- Çalıştırma Sırası: 1. Adım
 -- ============================================================================
 
 DROP DATABASE IF EXISTS skyport_db;
@@ -25,6 +26,7 @@ CREATE TABLE PILOT (
     license_no VARCHAR(30) NOT NULL UNIQUE,
     flight_hours INT NOT NULL DEFAULT 0,
     supervisor_id INT NULL,
+    CONSTRAINT chk_pilot_hours CHECK (flight_hours >= 0),
     CONSTRAINT fk_pilot_supervisor
         FOREIGN KEY (supervisor_id) REFERENCES PILOT(pilot_id)
         ON DELETE SET NULL
@@ -49,6 +51,7 @@ CREATE TABLE AIRCRAFT (
     capacity INT NOT NULL,
     manufacture_year YEAR NOT NULL,
     airline_id INT NOT NULL,
+    CONSTRAINT chk_aircraft_capacity CHECK (capacity > 0),
     CONSTRAINT fk_aircraft_airline
         FOREIGN KEY (airline_id) REFERENCES AIRLINE(airline_id)
         ON DELETE RESTRICT
@@ -66,6 +69,8 @@ CREATE TABLE FLIGHT (
     flight_status VARCHAR(25) NOT NULL DEFAULT 'Scheduled',
     aircraft_id INT NOT NULL,
     pilot_id INT NOT NULL,
+    CONSTRAINT chk_flight_times CHECK (arrival_time > departure_time),
+    CONSTRAINT chk_flight_airports CHECK (origin_airport <> destination_airport),
     CONSTRAINT fk_flight_aircraft
         FOREIGN KEY (aircraft_id) REFERENCES AIRCRAFT(aircraft_id)
         ON DELETE RESTRICT
@@ -85,13 +90,14 @@ CREATE TABLE TICKET (
     booking_date DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     flight_id INT NOT NULL,
     passenger_id INT NOT NULL,
+    CONSTRAINT chk_ticket_price CHECK (price >= 0),
     CONSTRAINT fk_ticket_flight
         FOREIGN KEY (flight_id) REFERENCES FLIGHT(flight_id)
-        ON DELETE CASCADE
+        ON DELETE RESTRICT
         ON UPDATE CASCADE,
     CONSTRAINT fk_ticket_passenger
         FOREIGN KEY (passenger_id) REFERENCES PASSENGER(passenger_id)
-        ON DELETE CASCADE
+        ON DELETE RESTRICT
         ON UPDATE CASCADE,
     CONSTRAINT uq_flight_seat UNIQUE (flight_id, seat_number)
 );

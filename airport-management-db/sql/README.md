@@ -26,7 +26,7 @@ Bu proje, bir havalimanı ve havayolu operasyon merkezinin uçuş, uçak filosu,
 * **Yolcu – Bilet – Uçuş İlişkisi (M:N Çözümü):** Bir yolcu sıfır veya birden fazla bilet satın alabilir (*may purchase zero or many*). Bir uçuşta sıfır veya birden fazla bilet satılabilir (*may have zero or many*). Her bilet mutlaka yalnızca bir yolcuya ve yalnızca bir uçuşa ait olmalıdır (*must belong to one and only one*).
 
 ### 1.4. Kullanım Senaryosu (Use Case)
-Operasyon birimi sisteme yeni bir **Havayolu Şirketi** (*SkyPort Airlines*) ve bu şirkete bağlı bir **Uçak** (*Boeing 737-800*) kaydeder. Filodaki kıdemli bir **Pilot**, yardımcı pilotların yöneticisi olarak tanımlanır ve akşam yapılacak İstanbul–Ankara **Uçuş Seferine** sorumlu kaptan olarak atanır. Ardından bir **Yolcu** sisteme kayıt olur ve ilgili uçuş için *14A* koltuğuna bir **Bilet** satın alır.
+Operasyon birimi sisteme yeni bir **Havayolu Şirketi** (*Turkish Airlines*) ve bu şirkete bağlı bir **Uçak** (*Boeing 737-800*) kaydeder. Filodaki kıdemli bir **Pilot**, yardımcı pilotların yöneticisi olarak tanımlanır ve sabah yapılacak İstanbul–Ankara **Uçuş Seferine** sorumlu kaptan olarak atanır. Ardından bir **Yolcu** sisteme kayıt olur ve ilgili uçuş için *14A* koltuğuna bir **Bilet** satın alır.
 
 ---
 
@@ -38,27 +38,36 @@ Veritabanı kavramsal modeli **Crow's Foot** notasyonu kullanılarak tasarlanmı
 
 ---
 
-## 3. Kısım: Normalizasyon – 3. Normal Form (3NF) Kanıtı
+## 3. Kısım: Normalizasyon Süreci (UNF → 1NF → 2NF → 3NF)
 
-Tasarlanan 6 tablonun tamamı doğrudan **3. Normal Form (3NF)** kurallarına uygun olarak oluşturulmuştur. Tabloların normalizasyon şartlarını sağlama gerekçeleri aşağıda açıklanmıştır:
+Veri tekrarını (*data redundancy*) ve ekleme/güncelleme/silme anomalilerini (*insert, update, delete anomalies*) önlemek amacıyla sistem tek bir normalleştirilmemiş tablodan başlanarak adım adım **3. Normal Forma (3NF)** dönüştürülmüştür.
 
-### 3.1. Birinci Normal Form (1NF) Uygunluğu
-* Tüm tablolardaki her hücre **atomik (bölünemez)** tek bir değer içermektedir (örneğin yolcu adı ve soyadı `first_name` ve `last_name` olarak ayrı kolonlarda tutulmuştur).
-* Tablolarda tekrarlayan kolon grupları (*repeating groups* — ör. `ticket_1`, `ticket_2` gibi alanlar) bulunmamaktadır.
-* Her tablonun satırlarını benzersiz şekilde tanımlayan bir **Primary Key** alanı mevcuttur.
+### 3.1. Normalleştirilmemiş Form (UNF — Unnormalized Form)
+Sistem başlangıçta tüm operasyonel kayıtların tek bir düz tabloda (`SKYPORT_UNF`) tutulduğu varsayımıyla ele alınmıştır:
 
-### 3.2. İkinci Normal Form (2NF) Uygunluğu
-* Veritabanındaki tüm tablolar **1NF** şartını sağlamaktadır.
-* Tüm tablolar tek sütunlu birincil anahtar (*Single-Column Primary Key*: `airline_id`, `aircraft_id`, `pilot_id`, `flight_id`, `passenger_id`, `ticket_id`) kullandığı için **kısmi bağımlılık (partial dependency)** oluşması mümkün değildir; anahtar olmayan tüm nitelikler birincil anahtarın tamamına tam bağımlıdır.
+> **SKYPORT_UNF** (`ticket_id`, `passenger_full_name`, `passport_no`, `email`, `phone`, `seat_numbers`, `ticket_class`, `price`, `booking_date`, `flight_number`, `origin_airport`, `destination_airport`, `departure_time`, `arrival_time`, `flight_status`, `aircraft_model`, `registration_no`, `capacity`, `manufacture_year`, `airline_name`, `iata_code`, `country`, `pilot_full_name`, `license_no`, `flight_hours`, `supervisor_name`)
 
-### 3.3. Üçüncü Normal Form (3NF) Uygunluğu
-* Tüm tablolar **2NF** şartını sağlamaktadır ve anahtar olmayan nitelikler arasında **geçişli bağımlılık (transitive dependency)** bulunmamaktadır:
-  * **AIRLINE:** `airline_name`, `iata_code` ve `country` alanları yalnızca `airline_id` anahtarına bağlıdır; birbirlerinden türetilemezler.
-  * **AIRCRAFT:** Uçağın `model`, `registration_no`, `capacity` ve `manufacture_year` bilgileri doğrudan `aircraft_id` anahtarına bağlıdır. Havayolu şirketine ait isim veya ülke bilgisi bu tabloda tekrarlanmayıp `airline_id` (FK) ile ayrılmıştır.
-  * **PILOT:** `first_name`, `last_name`, `license_no` ve `flight_hours` alanları yalnızca `pilot_id` anahtarına bağlıdır.
-  * **FLIGHT:** Uçuş numarası, kalkış/varış havalimanları ve saat bilgileri yalnızca `flight_id` anahtarına bağlıdır. Uçak kapasitesi veya pilot adı gibi veriler bu tabloya eklenmeyerek geçişli bağımlılık önlenmiştir.
-  * **PASSENGER:** `first_name`, `last_name`, `passport_no`, `email` ve `phone` bilgileri doğrudan `passenger_id` anahtarına bağlıdır.
-  * **TICKET:** `seat_number`, `ticket_class`, `price` ve `booking_date` alanları yalnızca ilgili bilete (`ticket_id`) bağlıdır. Yolcu veya uçuş detayları tekrarlanmayıp yabancı anahtarlarla (`flight_id`, `passenger_id`) ilişkilendirilmiştir.
+**UNF Problemleri:**
+* `passenger_full_name` ve `pilot_full_name` gibi alanlar bileşik (*composite*) değerler içermektedir.
+* Bir yolcunun aynı rezervasyonda aldığı birden fazla koltuk (`seat_numbers`: *"14A, 14B"*) tek hücrede tekrarlayan grup oluşturmaktadır.
+* Aynı uçuştaki 150 yolcu için havayolu, uçak ve pilot bilgileri 150 kez tekrarlanmaktadır.
+
+### 3.2. Birinci Normal Form (1NF)
+**Uygulanan İşlem:**
+1. Tekrarlayan gruplar kaldırılmış, her satırda yalnızca tek bir bilet kaydı tutulacak şekilde atomiklik sağlanmıştır.
+2. Bileşik isim alanları bölünerek atomik hale getirilmiştir (`first_name`, `last_name`).
+3. Tekrarlayan varlık grupları (Yolcu, Uçuş, Bilet) birbirinden ayrılmaya başlanmış ve her tabloya benzersiz bir **Primary Key** atanmıştır.
+
+### 3.3. İkinci Normal Form (2NF)
+**Uygulanan İşlem (Kısmi Bağımlılıkların Kaldırılması):**
+* Bilet–Uçuş–Yolcu ilişkisi başlangıçta bileşik anahtar `(flight_id, passenger_id, seat_number)` üzerinden düşünüldüğünde; `first_name`, `passport_no` gibi yolcu nitelikleri yalnızca `passenger_id`'ye, `departure_time` ve `origin_airport` gibi uçuş nitelikleri ise yalnızca `flight_id`'ye kısmi bağımlı (*partial dependency*) kalmaktadır.
+* Bu kısmi bağımlılıkları ortadan kaldırmak için **PASSENGER**, **FLIGHT** ve **TICKET** tabloları bağımsız varlıklar olarak ayrılmış; her tabloya tek sütunlu birincil anahtar (`passenger_id`, `flight_id`, `ticket_id`) tanımlanarak tüm anahtar dışı niteliklerin birincil anahtarın tamamına tam bağımlı olması sağlanmıştır.
+
+### 3.4. Üçüncü Normal Form (3NF)
+**Uygulanan İşlem (Geçişli Bağımlılıkların Kaldırılması):**
+* **FLIGHT** tablosu içinde `aircraft_id` üzerinden gelen `aircraft_model`, `registration_no`, `capacity` bilgileri ile `pilot_id` üzerinden gelen `first_name`, `license_no` bilgileri **geçişli bağımlılık (transitive dependency)** oluşturmaktadır (`flight_id → aircraft_id → aircraft_model`). Bu nedenle **AIRCRAFT** ve **PILOT** tabloları ayrıştırılmıştır.
+* Benzer şekilde **AIRCRAFT** tablosu içinde `airline_id` üzerinden gelen `airline_name`, `iata_code` ve `country` nitelikleri geçişli bağımlılık yarattığı için (`aircraft_id → airline_id → airline_name`) **AIRLINE** tablosu bağımsız bir üst tablo olarak ayrılmıştır.
+* Sonuçta tüm tablolar 3NF kurallarını sağlamış ve yalnızca kendi Primary Key alanlarına bağımlı hale gelmiştir.
 
 ---
 
@@ -78,10 +87,14 @@ Kavramsal ER modeli mantıksal şemaya (RDS) dönüştürülmüştür. Ders kura
 
 ## 5. Kısım: Veritabanı Oluşturma SQL Kodu (MySQL)
 
-Veritabanı tabloları, yabancı anahtar kısıtlarında (*Foreign Key Constraints*) hata oluşmaması için önce ana tablolar (**Parent Tables**: `AIRLINE`, `PILOT`, `PASSENGER`), ardından bağımlı alt tablolar (**Child Tables**: `AIRCRAFT`, `FLIGHT`) ve son olarak ara tablo (`TICKET`) sırasıyla oluşturulmuştur. Tam kaynak kodlar `sql/01_schema.sql` ve `sql/02_sample_data.sql` dosyalarında yer almaktadır.
+SQL betiklerinin çalıştırma sırası:
+1. `sql/01_schema.sql` — Veritabanını, tabloları ve `CHECK` / `FOREIGN KEY` kısıtlarını oluşturur (**DDL**).
+2. `sql/02_sample_data.sql` — Tüm tablolara 8–10 adet örnek test verisi ekler (**DML**).
+3. `sql/03_queries.sql` — `JOIN`, `GROUP BY`, alt sorgu (*subquery*) ve özyinelemeli hiyerarşi sorgularını çalıştırır.
 
 ```sql
-CREATE DATABASE IF NOT EXISTS skyport_db
+DROP DATABASE IF EXISTS skyport_db;
+CREATE DATABASE skyport_db
   CHARACTER SET utf8mb4
   COLLATE utf8mb4_unicode_ci;
 
@@ -103,6 +116,7 @@ CREATE TABLE PILOT (
     license_no VARCHAR(30) NOT NULL UNIQUE,
     flight_hours INT NOT NULL DEFAULT 0,
     supervisor_id INT NULL,
+    CONSTRAINT chk_pilot_hours CHECK (flight_hours >= 0),
     CONSTRAINT fk_pilot_supervisor
         FOREIGN KEY (supervisor_id) REFERENCES PILOT(pilot_id)
         ON DELETE SET NULL
@@ -127,6 +141,7 @@ CREATE TABLE AIRCRAFT (
     capacity INT NOT NULL,
     manufacture_year YEAR NOT NULL,
     airline_id INT NOT NULL,
+    CONSTRAINT chk_aircraft_capacity CHECK (capacity > 0),
     CONSTRAINT fk_aircraft_airline
         FOREIGN KEY (airline_id) REFERENCES AIRLINE(airline_id)
         ON DELETE RESTRICT
@@ -144,6 +159,8 @@ CREATE TABLE FLIGHT (
     flight_status VARCHAR(25) NOT NULL DEFAULT 'Scheduled',
     aircraft_id INT NOT NULL,
     pilot_id INT NOT NULL,
+    CONSTRAINT chk_flight_times CHECK (arrival_time > departure_time),
+    CONSTRAINT chk_flight_airports CHECK (origin_airport <> destination_airport),
     CONSTRAINT fk_flight_aircraft
         FOREIGN KEY (aircraft_id) REFERENCES AIRCRAFT(aircraft_id)
         ON DELETE RESTRICT
@@ -163,13 +180,14 @@ CREATE TABLE TICKET (
     booking_date DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     flight_id INT NOT NULL,
     passenger_id INT NOT NULL,
+    CONSTRAINT chk_ticket_price CHECK (price >= 0),
     CONSTRAINT fk_ticket_flight
         FOREIGN KEY (flight_id) REFERENCES FLIGHT(flight_id)
-        ON DELETE CASCADE
+        ON DELETE RESTRICT
         ON UPDATE CASCADE,
     CONSTRAINT fk_ticket_passenger
         FOREIGN KEY (passenger_id) REFERENCES PASSENGER(passenger_id)
-        ON DELETE CASCADE
+        ON DELETE RESTRICT
         ON UPDATE CASCADE,
     CONSTRAINT uq_flight_seat UNIQUE (flight_id, seat_number)
 );
