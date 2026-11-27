@@ -5,6 +5,8 @@
 
 USE skyport_db;
 
+START TRANSACTION;
+
 -- 1. Havayolu Şirketleri (8 Kayıt)
 INSERT INTO AIRLINE (airline_name, iata_code, country) VALUES
 ('Turkish Airlines', 'TK', 'Türkiye'),
@@ -73,3 +75,5 @@ INSERT INTO TICKET (seat_number, ticket_class, price, flight_id, passenger_id) V
 ('01K', 'First', 19500.00, 7, 7),
 ('12C', 'Business', 11200.00, 5, 8),
 ('22B', 'Economy', 5100.00, 8, 9);
+
+COMMIT;
