@@ -1,6 +1,6 @@
 -- ============================================================================
 -- SkyPort Havalimanı ve Uçuş Yönetim Sistemi - Veritabanı Şeması (DDL)
--- Çalıştırma Sırası: 1. Adım (MySQL 8.0.16+ uyumlu)
+-- Çalıştırma Sırası: 1. Adım (MySQL 8.0.16+ uyumlu — CHECK kısıtları için)
 -- ============================================================================
 
 DROP DATABASE IF EXISTS skyport_db;

@@ -1,6 +1,7 @@
 -- ============================================================================
 -- SkyPort Havalimanı ve Uçuş Yönetim Sistemi - Analiz ve Raporlama Sorguları
 -- Çalıştırma Sırası: 3. Adım (02_sample_data.sql çalıştırıldıktan sonra)
+-- Not: Sorgu 6 (WITH RECURSIVE) MySQL 8.0 ve üzeri gerektirir.
 -- ============================================================================
 
 USE skyport_db;

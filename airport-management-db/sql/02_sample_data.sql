@@ -45,7 +45,7 @@ INSERT INTO PASSENGER (first_name, last_name, passport_no, email, phone) VALUES
 INSERT INTO AIRCRAFT (model, registration_no, capacity, manufacture_year, airline_id) VALUES
 ('Boeing 737-800', 'TC-JFH', 189, 2019, 1),
 ('Airbus A321neo', 'TC-LSA', 220, 2022, 1),
-('Boeing 777-300ER', 'TC-SPX', 349, 2021, 2),
+('Embraer E195-E2', 'TC-SPX', 132, 2021, 2),
 ('Airbus A320neo', 'TC-NBE', 186, 2020, 3),
 ('Airbus A350-900', 'D-AIXA', 293, 2021, 4),
 ('Boeing 787-9', 'G-ZBKA', 216, 2018, 5),
